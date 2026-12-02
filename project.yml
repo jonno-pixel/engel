@@ -1,0 +1,42 @@
+name: ChatEN
+options:
+  deploymentTarget:
+    iOS: '17.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    CLANG_CXX_LANGUAGE_STANDARD: c++17
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  ChatEN:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    dependencies:
+      - framework: Vendor/llama.xcframework
+        embed: true
+        codeSign: true
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: Accelerate.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nl.chaten.private
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/Engine/ChatENBridge.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: '1,2'
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: ChatEN
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Gesproken invoer in ChatEN.
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Lokale spraakherkenning in ChatEN.
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: Agenda op jouw verzoek lezen of afspraken toevoegen.
+        INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Herinneringen op jouw verzoek lezen.
+        INFOPLIST_KEY_NSContactsUsageDescription: Contacten op jouw verzoek zoeken.
+        INFOPLIST_KEY_NSFaceIDUsageDescription: Optionele vergrendeling van ChatEN.
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    scheme:
+      gatherCoverageData: false
