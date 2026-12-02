@@ -1,6 +1,6 @@
 workflows:
-  chaten-compile:
-    name: ChatEN - unsigned compile check
+  chaten-unsigned-ipa:
+    name: ChatEN - unsigned Release IPA
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
@@ -8,13 +8,34 @@ workflows:
     scripts:
       - name: Fetch engine and generate Xcode build configuration
         script: bash scripts/prepare.sh
-      - name: Compile real iOS target without signing
+
+      - name: Build unsigned iOS app (Release)
         script: |
           set -o pipefail
-          xcodebuild -project ChatEN.xcodeproj -scheme ChatEN -configuration Debug -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -derivedDataPath build/unsigned build | tee build-compile.log
+          xcodebuild \
+            -project ChatEN.xcodeproj \
+            -scheme ChatEN \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/unsigned \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tee build-unsigned.log
+
+      - name: Package .app into unsigned IPA
+        script: |
+          set -euo pipefail
+          mkdir -p build/ipa/Payload
+          cp -R build/unsigned/Build/Products/Release-iphoneos/ChatEN.app build/ipa/Payload/
+          cd build/ipa
+          zip -r -y ChatEN-unsigned.ipa Payload
+
     artifacts:
-      - build-compile.log
-      - build/unsigned/Build/Products/Debug-iphoneos/ChatEN.app
+      - build/ipa/ChatEN-unsigned.ipa
+      - build-unsigned.log
+
   chaten-private:
     name: ChatEN - private Ad Hoc IPA
     instance_type: mac_mini_m2
@@ -34,3 +55,4 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
+
