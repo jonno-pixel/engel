@@ -1,6 +1,6 @@
 workflows:
-  chaten-unsigned-ipa:
-    name: ChatEN - unsigned Release IPA
+  chaten-unsigned:
+    name: ChatEN - unsigned IPA
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
@@ -9,7 +9,7 @@ workflows:
       - name: Fetch engine and generate Xcode build configuration
         script: bash scripts/prepare.sh
 
-      - name: Build unsigned iOS app (Release)
+      - name: Build unsigned iOS app
         script: |
           set -o pipefail
           xcodebuild \
@@ -30,29 +30,10 @@ workflows:
           mkdir -p build/ipa/Payload
           cp -R build/unsigned/Build/Products/Release-iphoneos/ChatEN.app build/ipa/Payload/
           cd build/ipa
-          zip -r -y ChatEN-unsigned.ipa Payload
+          zip -r -y ChatEN.ipa Payload
 
     artifacts:
-      - build/ipa/ChatEN-unsigned.ipa
+      - build/ipa/ChatEN.ipa
       - build-unsigned.log
 
-  chaten-private:
-    name: ChatEN - private Ad Hoc IPA
-    instance_type: mac_mini_m2
-    max_build_duration: 60
-    environment:
-      xcode: latest
-      ios_signing:
-        distribution_type: ad_hoc
-        bundle_identifier: nl.chaten.private
-    scripts:
-      - name: Fetch engine and generate Xcode build configuration
-        script: bash scripts/prepare.sh
-      - name: Apply your provisioning profiles
-        script: xcode-project use-profiles
-      - name: Build and sign native IPA
-        script: xcode-project build-ipa --project ChatEN.xcodeproj --scheme ChatEN
-    artifacts:
-      - build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
 
